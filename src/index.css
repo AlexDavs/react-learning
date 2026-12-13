@@ -1,13 +1,23 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
-    --font-sans: "Inter", sans-serif;
+    --font-sans: 'Inter', sans-serif;
+
     --color-primary: #2563eb;
     --color-secondary: #64748b;
+    --color-background: #f8fafc;
+    --color-foreground: #0f172a;
+    --color-border: #e2e8f0;
+    --color-success: #16a34a;
+    --color-danger: #dc2626;
 }
 
 @layer base {
     body {
-        @apply m-0 bg-slate-50 text-slate-900 antialiased;
+        @apply bg-background text-foreground m-0 antialiased;
+    }
+
+    button {
+        @apply cursor-pointer;
     }
 }
