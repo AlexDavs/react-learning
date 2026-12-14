@@ -24,3 +24,7 @@ coverage/
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Local jewelry media
+/public/media/images/
+/public/media/videos/

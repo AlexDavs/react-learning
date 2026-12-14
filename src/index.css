@@ -1,23 +1,76 @@
 @import 'tailwindcss';
 
 @theme {
-    --font-sans: 'Inter', sans-serif;
+    --font-sans: Arial, sans-serif;
+    --font-display: Georgia, 'Times New Roman', serif;
 
-    --color-primary: #2563eb;
-    --color-secondary: #64748b;
-    --color-background: #f8fafc;
-    --color-foreground: #0f172a;
-    --color-border: #e2e8f0;
+    --color-primary: #a96e1b;
+    --color-gold: #a96e1b;
+    --color-gold-light: #edc681;
+    --color-gold-dark: #805014;
+
+    --color-dark: #170e08;
+    --color-dark-light: #593416;
+
+    --color-background: #ffffff;
+    --color-foreground: #211912;
+    --color-secondary: #686056;
+    --color-border: #e4c69b;
+    --color-muted: #f8f5f0;
+
     --color-success: #16a34a;
     --color-danger: #dc2626;
+
+    --container-page: 1620px;
+    --animate-hero-content: hero-content 0.9s ease-out both;
+
+    @keyframes hero-content {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 }
 
 @layer base {
+    html {
+        scrollbar-gutter: stable;
+        font-size: 16px;
+    }
     body {
-        @apply bg-background text-foreground m-0 antialiased;
+        @apply bg-background text-foreground m-0 font-sans antialiased;
     }
 
     button {
         @apply cursor-pointer;
     }
+
+    a,
+    button {
+        @apply transition-colors duration-200;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        @apply font-display font-normal;
+    }
+}
+
+@utility page-container {
+    width: 94%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+}
+
+@utility brand-background {
+    background:
+        radial-gradient(ellipse at 75% 0%, var(--color-dark-light), transparent 55%),
+        var(--color-dark);
 }
