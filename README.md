@@ -1,73 +1,108 @@
-# React + TypeScript + Vite
+# React Learning
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+[![CI](https://github.com/AlexDavs/react-learning/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AlexDavs/react-learning/actions/workflows/ci.yml)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
 
-Currently, two official plugins are available:
+## Overview
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+A hands-on learning project focused on modern React development,
+TypeScript, frontend architecture, and engineering best practices.
 
-## React Compiler
+## Technology Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19
+- TypeScript
+- Vite
+- Tailwind CSS 4
+- ESLint
+- Prettier
+- Yarn Classic
+- GitHub Actions
 
-## Expanding the ESLint configuration
+## Requirements
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Node.js 24 or 26
+- Yarn 1.22.22
+- Git
 
-```js
-export default defineConfig([
-    globalIgnores(['dist']),
-    {
-        files: ['**/*.{ts,tsx}'],
-        extends: [
-            // Other configs...
+## Getting Started
 
-            // Remove tseslint.configs.recommended and replace with this
-            tseslint.configs.recommendedTypeChecked,
-            // Alternatively, use this for stricter rules
-            tseslint.configs.strictTypeChecked,
-            // Optionally, add this for stylistic rules
-            tseslint.configs.stylisticTypeChecked,
+Clone the repository:
 
-            // Other configs...
-        ],
-        languageOptions: {
-            parserOptions: {
-                project: ['./tsconfig.node.json', './tsconfig.app.json'],
-                tsconfigRootDir: import.meta.dirname,
-            },
-            // other options...
-        },
-    },
-])
+```bash
+git clone https://github.com/AlexDavs/react-learning.git
+cd react-learning
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Install dependencies:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-    globalIgnores(['dist']),
-    {
-        files: ['**/*.{ts,tsx}'],
-        extends: [
-            // Other configs...
-            // Enable lint rules for React
-            reactX.configs['recommended-typescript'],
-            // Enable lint rules for React DOM
-            reactDom.configs.recommended,
-        ],
-        languageOptions: {
-            parserOptions: {
-                project: ['./tsconfig.node.json', './tsconfig.app.json'],
-                tsconfigRootDir: import.meta.dirname,
-            },
-            // other options...
-        },
-    },
-])
+```bash
+yarn install --frozen-lockfile
 ```
+
+Start the development server:
+
+```bash
+yarn dev
+```
+
+## Available Scripts
+
+| Command             | Description                      |
+| ------------------- | -------------------------------- |
+| `yarn dev`          | Start the development server     |
+| `yarn build`        | Create a production build        |
+| `yarn preview`      | Preview the production build     |
+| `yarn lint`         | Run ESLint                       |
+| `yarn lint:fix`     | Automatically fix linting issues |
+| `yarn format`       | Format project files             |
+| `yarn format:check` | Check code formatting            |
+| `yarn typecheck`    | Validate TypeScript types        |
+
+## Continuous Integration
+
+GitHub Actions automatically validates the project on Node.js 24 and 26.
+
+The CI pipeline includes:
+
+- Dependency installation
+- Code formatting validation
+- ESLint checks
+- TypeScript type checking
+- Production build
+
+## Git Workflow
+
+The project follows a branch-based development workflow.
+
+- The main branch is protected.
+- Changes are submitted through pull requests.
+- CI checks must pass before merging.
+- Commit messages follow Conventional Commits.
+
+## Learning Roadmap
+
+- [ ] JSX and TSX
+- [ ] Components and Props
+- [ ] State and Events
+- [ ] Conditional Rendering
+- [ ] Lists and Keys
+- [ ] React Hooks
+- [ ] Custom Hooks
+- [ ] Forms and Validation
+- [ ] React Router
+- [ ] State Management
+- [ ] REST API Integration
+- [ ] TanStack Query
+- [ ] Automated Testing
+- [ ] Frontend Architecture
+- [ ] Performance Optimization
+
+## Author
+
+AlexDavs
+
+[GitHub Profile](https://github.com/AlexDavs)
