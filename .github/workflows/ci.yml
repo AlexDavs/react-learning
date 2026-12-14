@@ -1,0 +1,46 @@
+name: CI
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
+
+permissions:
+    contents: read
+
+jobs:
+    quality:
+        name: Code Quality and Build (Node ${{ matrix.node-version }})
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        strategy:
+            fail-fast: false
+            matrix:
+                node-version: [24, 26]
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v5
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v5
+              with:
+                  node-version: ${{ matrix.node-version }}
+                  cache: yarn
+
+            - name: Install dependencies
+              run: yarn install --frozen-lockfile
+
+            - name: Check formatting
+              run: yarn format:check
+
+            - name: Run ESLint
+              run: yarn lint
+
+            - name: Check TypeScript
+              run: yarn typecheck
+
+            - name: Build application
+              run: yarn build
