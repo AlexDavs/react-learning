@@ -1,12 +1,27 @@
+import type { StoneType } from '@/types/stone'
+
+export type MetalType = 'gold' | 'silver' | 'platinum'
+
 export type GoldColor = 'yellow' | 'white' | 'rose' | 'green'
 
-export interface ProductVariant {
+interface BaseProductVariant {
     id: number
-    color: GoldColor
+    purity: number
     image: string
     price: number
-    inStock: boolean
 }
+
+export type ProductVariant = BaseProductVariant &
+    (
+        | {
+              metal: 'gold'
+              color: GoldColor
+          }
+        | {
+              metal: 'silver' | 'platinum'
+              color: null
+          }
+    )
 
 export interface Product {
     id: number
@@ -15,7 +30,8 @@ export interface Product {
     article: string
     category: string
     description: string
-    goldPurity: number
     isNew: boolean
+    stones: StoneType[]
+    collections: string[]
     variants: ProductVariant[]
 }

@@ -1,6 +1,8 @@
 import { createBrowserRouter } from 'react-router'
+
 import { MainLayout } from '@/layouts/MainLayout'
 import { HomePage } from '@/pages/home/HomePage'
+import { CatalogPage } from '@/pages/catalog/CatalogPage'
 
 export const router = createBrowserRouter([
     {
@@ -10,6 +12,14 @@ export const router = createBrowserRouter([
             {
                 index: true,
                 element: <HomePage />,
+            },
+            {
+                path: 'catalog',
+                element: <CatalogPage />,
+            },
+            {
+                path: 'catalog/:categorySlug',
+                element: <CatalogPage />,
             },
             {
                 path: '*',
