@@ -9,6 +9,8 @@ export const products: Product[] = [
         category: 'rings',
         description: 'Элегантное кольцо с бриллиантом.',
         isNew: true,
+        stones: ['diamond'],
+        collections: ['classic'],
         variants: [
             {
                 id: 101,
@@ -52,6 +54,8 @@ export const products: Product[] = [
         category: 'earrings',
         description: 'Изысканные серьги с бриллиантами.',
         isNew: true,
+        stones: ['diamond'],
+        collections: ['classic'],
         variants: [
             {
                 id: 201,
@@ -71,6 +75,8 @@ export const products: Product[] = [
         category: 'necklaces',
         description: 'Золотое колье с драгоценными камнями.',
         isNew: true,
+        stones: ['sapphire', 'diamond'],
+        collections: ['tender'],
         variants: [
             {
                 id: 301,
@@ -90,6 +96,8 @@ export const products: Product[] = [
         category: 'bracelets',
         description: 'Золотой браслет с бриллиантами.',
         isNew: true,
+        stones: ['diamond'],
+        collections: ['tender'],
         variants: [
             {
                 id: 401,
@@ -109,6 +117,8 @@ export const products: Product[] = [
         category: 'rings',
         description: 'Изящное кольцо из серебра.',
         isNew: false,
+        stones: ['cubic-zirconia'],
+        collections: ['classic'],
         variants: [
             {
                 id: 501,
@@ -128,6 +138,8 @@ export const products: Product[] = [
         category: 'wedding-rings',
         description: 'Обручальное кольцо из платины.',
         isNew: false,
+        stones: [],
+        collections: ['eternity'],
         variants: [
             {
                 id: 601,

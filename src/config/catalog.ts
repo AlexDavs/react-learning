@@ -46,6 +46,8 @@ export const defaultCatalogFilters: CatalogFilters = {
     category: '',
     metals: [],
     purities: [],
+    stones: [],
+    collections: [],
     minPrice: null,
     maxPrice: null,
     isNew: false,

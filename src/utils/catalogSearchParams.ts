@@ -1,13 +1,10 @@
-import {
-    catalogPageSizes,
-    catalogSortOptions,
-    defaultCatalogFilters,
-    metalPurities,
-} from '@/config/catalog'
+import { CATALOG_PER_PAGE, catalogPageSizes, catalogSortOptions } from '@/config/catalog'
 
 import { metals } from '@/config/metals'
+import { stones } from '@/data/stones'
+import { collections } from '@/data/collections'
 
-import type { CatalogFilters, CatalogSort } from '@/types/catalog'
+import type { CatalogFilters, CatalogSort, StoneFilter } from '@/types/catalog'
 
 import type { MetalType } from '@/types/product'
 
@@ -35,17 +32,41 @@ function isCatalogSort(value: string): value is CatalogSort {
     return catalogSortOptions.some((option) => option.value === value)
 }
 
-export function parseCatalogSearchParams(params: URLSearchParams, category = ''): CatalogFilters {
-    const selectedMetals = [...new Set((params.get('metals') ?? '').split(',').filter(isMetalType))]
+function isStoneFilter(value: string): value is StoneFilter {
+    return value === 'none' || stones.some((stone) => stone.slug === value)
+}
 
-    const purities = [
+function isCollection(value: string): boolean {
+    return collections.some((collection) => collection.slug === value)
+}
+
+function parseList(value: string | null): string[] {
+    return [
         ...new Set(
-            (params.get('purities') ?? '')
+            (value ?? '')
                 .split(',')
-                .map(Number)
-                .filter((purity) => metalPurities.includes(purity)),
+                .map((item) => item.trim())
+                .filter(Boolean),
         ),
     ]
+}
+
+export function parseCatalogSearchParams(params: URLSearchParams, category = ''): CatalogFilters {
+    const selectedMetals = parseList(params.get('metals')).filter(isMetalType)
+
+    const availablePurities = selectedMetals.flatMap((metal) => metals[metal].purities)
+
+    const selectedPurities = [
+        ...new Set(
+            parseList(params.get('purities'))
+                .map(Number)
+                .filter((purity) => availablePurities.includes(purity)),
+        ),
+    ]
+
+    const selectedStones = parseList(params.get('stones')).filter(isStoneFilter)
+
+    const selectedCollections = parseList(params.get('collections')).filter(isCollection)
 
     const sort = params.get('sort') ?? 'default'
 
@@ -55,13 +76,15 @@ export function parseCatalogSearchParams(params: URLSearchParams, category = '')
         search: params.get('search') ?? '',
         category,
         metals: selectedMetals,
-        purities,
+        purities: selectedPurities,
+        stones: selectedStones,
+        collections: selectedCollections,
         minPrice: parsePrice(params.get('min_price')),
         maxPrice: parsePrice(params.get('max_price')),
         isNew: params.get('new') === 'true',
         sort: isCatalogSort(sort) ? sort : 'default',
         page: parsePage(params.get('page')),
-        perPage: perPage ?? defaultCatalogFilters.perPage,
+        perPage: perPage ?? CATALOG_PER_PAGE,
     }
 }
 
@@ -72,12 +95,20 @@ export function serializeCatalogSearchParams(filters: CatalogFilters): URLSearch
         params.set('search', filters.search)
     }
 
-    if (filters.metals.length) {
+    if (filters.metals.length > 0) {
         params.set('metals', filters.metals.join(','))
     }
 
-    if (filters.purities.length) {
+    if (filters.purities.length > 0) {
         params.set('purities', filters.purities.join(','))
+    }
+
+    if (filters.stones.length > 0) {
+        params.set('stones', filters.stones.join(','))
+    }
+
+    if (filters.collections.length > 0) {
+        params.set('collections', filters.collections.join(','))
     }
 
     if (filters.minPrice !== null) {
@@ -100,7 +131,7 @@ export function serializeCatalogSearchParams(filters: CatalogFilters): URLSearch
         params.set('page', String(filters.page))
     }
 
-    if (filters.perPage !== defaultCatalogFilters.perPage) {
+    if (filters.perPage !== CATALOG_PER_PAGE) {
         params.set('per_page', String(filters.perPage))
     }
 

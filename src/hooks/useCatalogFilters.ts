@@ -5,14 +5,17 @@ import { metals } from '@/config/metals'
 
 import { parseCatalogSearchParams, serializeCatalogSearchParams } from '@/utils/catalogSearchParams'
 
-import type { CatalogFilters } from '@/types/catalog'
+import type { CatalogFilters, StoneFilter } from '@/types/catalog'
 import type { MetalType } from '@/types/product'
 
 type FilterUpdates = Partial<Omit<CatalogFilters, 'category'>>
 
+function toggleValue<T>(items: T[], value: T): T[] {
+    return items.includes(value) ? items.filter((item) => item !== value) : [...items, value]
+}
+
 export function useCatalogFilters() {
     const { categorySlug } = useParams()
-
     const [searchParams, setSearchParams] = useSearchParams()
 
     const category = categorySlug ?? ''
@@ -22,24 +25,22 @@ export function useCatalogFilters() {
     function updateFilters(updates: FilterUpdates, replace = false) {
         setSearchParams(
             (currentParams) => {
-                const current = parseCatalogSearchParams(currentParams, category)
+                const currentFilters = parseCatalogSearchParams(currentParams, category)
 
-                const next = {
-                    ...current,
+                const nextFilters: CatalogFilters = {
+                    ...currentFilters,
                     ...updates,
                     page: updates.page ?? 1,
                 }
 
-                return serializeCatalogSearchParams(next)
+                return serializeCatalogSearchParams(nextFilters)
             },
             { replace },
         )
     }
 
     function toggleMetal(metal: MetalType) {
-        const selectedMetals = filters.metals.includes(metal)
-            ? filters.metals.filter((item) => item !== metal)
-            : [...filters.metals, metal]
+        const selectedMetals = toggleValue(filters.metals, metal)
 
         const availablePurities = selectedMetals.flatMap((item) => metals[item].purities)
 
@@ -51,9 +52,19 @@ export function useCatalogFilters() {
 
     function togglePurity(purity: number) {
         updateFilters({
-            purities: filters.purities.includes(purity)
-                ? filters.purities.filter((item) => item !== purity)
-                : [...filters.purities, purity],
+            purities: toggleValue(filters.purities, purity),
+        })
+    }
+
+    function toggleStone(stone: StoneFilter) {
+        updateFilters({
+            stones: toggleValue(filters.stones, stone),
+        })
+    }
+
+    function toggleCollection(collection: string) {
+        updateFilters({
+            collections: toggleValue(filters.collections, collection),
         })
     }
 
@@ -68,8 +79,10 @@ export function useCatalogFilters() {
 
     const hasActiveFilters = Boolean(
         filters.search.trim() ||
-        filters.metals.length ||
-        filters.purities.length ||
+        filters.metals.length > 0 ||
+        filters.purities.length > 0 ||
+        filters.stones.length > 0 ||
+        filters.collections.length > 0 ||
         filters.minPrice !== null ||
         filters.maxPrice !== null ||
         filters.isNew,
@@ -81,6 +94,8 @@ export function useCatalogFilters() {
         updateFilters,
         toggleMetal,
         togglePurity,
+        toggleStone,
+        toggleCollection,
         resetFilters,
     }
 }

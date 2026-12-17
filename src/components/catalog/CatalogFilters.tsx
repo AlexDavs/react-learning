@@ -1,9 +1,17 @@
+import { useId } from 'react'
+
 import { PriceRangeFilter } from '@/components/catalog/PriceRangeFilter'
+import { StoneFilter } from '@/components/catalog/StoneFilter'
+import { CollectionFilter } from '@/components/catalog/CollectionFilter'
 
 import { CATALOG_PRICE_STEP } from '@/config/catalog'
 import { metals } from '@/config/metals'
 
-import type { CatalogFilters as CatalogFiltersState } from '@/types/catalog'
+import type {
+    CatalogFilters as CatalogFiltersState,
+    StoneFilter as StoneFilterValue,
+} from '@/types/catalog'
+
 import type { MetalType } from '@/types/product'
 
 interface CatalogFiltersProps {
@@ -19,6 +27,8 @@ interface CatalogFiltersProps {
 
     onToggleMetal: (metal: MetalType) => void
     onTogglePurity: (purity: number) => void
+    onToggleStone: (stone: StoneFilterValue) => void
+    onToggleCollection: (collection: string) => void
     onReset: () => void
 }
 
@@ -31,8 +41,12 @@ export function CatalogFilters({
     onUpdate,
     onToggleMetal,
     onTogglePurity,
+    onToggleStone,
+    onToggleCollection,
     onReset,
 }: CatalogFiltersProps) {
+    const searchId = useId()
+
     const metalTypes = Object.keys(metals) as MetalType[]
 
     const availablePurities = [
@@ -43,23 +57,16 @@ export function CatalogFilters({
         <div className="flex flex-col gap-6">
             {/* Поиск */}
             <div className="flex flex-col gap-3">
-                <label htmlFor="catalog-search" className="text-lg font-medium">
+                <label htmlFor={searchId} className="text-lg font-medium">
                     Поиск
                 </label>
 
                 <input
-                    id="catalog-search"
+                    id={searchId}
                     type="search"
                     value={filters.search}
                     placeholder="Название или артикул"
-                    onChange={(event) =>
-                        onUpdate(
-                            {
-                                search: event.target.value,
-                            },
-                            true,
-                        )
-                    }
+                    onChange={(event) => onUpdate({ search: event.target.value }, true)}
                     className="border-border focus:border-gold h-11 w-full rounded-md border bg-white px-3 text-sm transition-colors outline-none"
                 />
             </div>
@@ -71,12 +78,7 @@ export function CatalogFilters({
                 minPrice={filters.minPrice}
                 maxPrice={filters.maxPrice}
                 step={CATALOG_PRICE_STEP}
-                onChange={(minPrice, maxPrice) =>
-                    onUpdate({
-                        minPrice,
-                        maxPrice,
-                    })
-                }
+                onChange={(minPrice, maxPrice) => onUpdate({ minPrice, maxPrice })}
             />
 
             {/* Металл */}
@@ -138,7 +140,13 @@ export function CatalogFilters({
                 </fieldset>
             )}
 
-            {/* Дополнительные фильтры */}
+            {/* Вставки */}
+            <StoneFilter selected={filters.stones} onToggle={onToggleStone} />
+
+            {/* Коллекции */}
+            <CollectionFilter selected={filters.collections} onToggle={onToggleCollection} />
+
+            {/* Дополнительно */}
             <fieldset className="border-border/60 border-b pb-6">
                 <legend className="mb-4 text-lg font-medium">Дополнительно</legend>
 
@@ -157,7 +165,7 @@ export function CatalogFilters({
                 </label>
             </fieldset>
 
-            {/* Сброс фильтров */}
+            {/* Сброс */}
             <button
                 type="button"
                 disabled={!hasActiveFilters}

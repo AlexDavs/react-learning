@@ -1,14 +1,13 @@
-import type { CatalogFilters } from '@/types/catalog'
-
 import type { Product, ProductVariant } from '@/types/product'
+import type { CatalogFilters } from '@/types/catalog'
 
 function filterVariants(variants: ProductVariant[], filters: CatalogFilters): ProductVariant[] {
     return variants.filter((variant) => {
-        if (filters.metals.length && !filters.metals.includes(variant.metal)) {
+        if (filters.metals.length > 0 && !filters.metals.includes(variant.metal)) {
             return false
         }
 
-        if (filters.purities.length && !filters.purities.includes(variant.purity)) {
+        if (filters.purities.length > 0 && !filters.purities.includes(variant.purity)) {
             return false
         }
 
@@ -24,35 +23,65 @@ function filterVariants(variants: ProductVariant[], filters: CatalogFilters): Pr
     })
 }
 
-function getProductMinPrice(product: Product): number {
+function getMinPrice(product: Product): number {
     return Math.min(...product.variants.map((variant) => variant.price))
 }
 
 export function filterProducts(products: Product[], filters: CatalogFilters): Product[] {
     const search = filters.search.trim().toLocaleLowerCase('ru-RU')
 
-    const filtered = products.flatMap((product) => {
+    const result = products.flatMap((product) => {
+        // Категория
         if (filters.category && product.category !== filters.category) {
             return []
         }
 
+        // Новинки
         if (filters.isNew && !product.isNew) {
             return []
         }
 
+        // Поиск
         if (search) {
-            const searchable = [product.name, product.article, product.description]
+            const searchableText = [product.name, product.article, product.description]
                 .join(' ')
                 .toLocaleLowerCase('ru-RU')
 
-            if (!searchable.includes(search)) {
+            if (!searchableText.includes(search)) {
                 return []
             }
         }
 
+        // Камни
+        if (filters.stones.length > 0) {
+            const matchesStones = filters.stones.some((stone) => {
+                if (stone === 'none') {
+                    return product.stones.length === 0
+                }
+
+                return product.stones.includes(stone)
+            })
+
+            if (!matchesStones) {
+                return []
+            }
+        }
+
+        // Коллекции
+        if (filters.collections.length > 0) {
+            const matchesCollections = filters.collections.some((collection) =>
+                product.collections.includes(collection),
+            )
+
+            if (!matchesCollections) {
+                return []
+            }
+        }
+
+        // Металл, проба и цена
         const variants = filterVariants(product.variants, filters)
 
-        if (!variants.length) {
+        if (variants.length === 0) {
             return []
         }
 
@@ -64,23 +93,24 @@ export function filterProducts(products: Product[], filters: CatalogFilters): Pr
         ]
     })
 
+    // Сортировка
     switch (filters.sort) {
         case 'price-asc':
-            return filtered.sort((a, b) => getProductMinPrice(a) - getProductMinPrice(b))
+            return result.sort((a, b) => getMinPrice(a) - getMinPrice(b))
 
         case 'price-desc':
-            return filtered.sort((a, b) => getProductMinPrice(b) - getProductMinPrice(a))
+            return result.sort((a, b) => getMinPrice(b) - getMinPrice(a))
 
         case 'name-asc':
-            return filtered.sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+            return result.sort((a, b) => a.name.localeCompare(b.name, 'ru'))
 
         case 'name-desc':
-            return filtered.sort((a, b) => b.name.localeCompare(a.name, 'ru'))
+            return result.sort((a, b) => b.name.localeCompare(a.name, 'ru'))
 
         case 'newest':
-            return filtered.sort((a, b) => Number(b.isNew) - Number(a.isNew))
+            return result.sort((a, b) => Number(b.isNew) - Number(a.isNew))
 
         default:
-            return filtered
+            return result
     }
 }

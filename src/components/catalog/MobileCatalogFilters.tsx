@@ -19,6 +19,8 @@ export function MobileCatalogFilters({ total, ...sidebarProps }: MobileCatalogFi
         Number(Boolean(filters.search.trim())) +
         Number(filters.metals.length > 0) +
         Number(filters.purities.length > 0) +
+        Number(filters.stones.length > 0) +
+        Number(filters.collections.length > 0) +
         Number(filters.minPrice !== null || filters.maxPrice !== null) +
         Number(filters.isNew)
 
