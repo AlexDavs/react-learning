@@ -8,6 +8,7 @@ interface BaseProductVariant {
     id: number
     purity: number
     image: string
+    images?: string[]
     price: number
 }
 
