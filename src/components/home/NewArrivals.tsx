@@ -1,30 +1,25 @@
 import { useState } from 'react'
-import { products } from '@/data/products'
+
 import { ProductCard } from '@/components/product/ProductCard'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+
+import { products } from '@/data/products'
 
 export function NewArrivals() {
     const [favoriteIds, setFavoriteIds] = useState<number[]>([])
 
     const newProducts = products.filter((product) => product.isNew).slice(0, 4)
 
-    const toggleFavorite = (productId: number) => {
-        setFavoriteIds((previous) =>
-            previous.includes(productId)
-                ? previous.filter((id) => id !== productId)
-                : [...previous, productId],
+    function toggleFavorite(productId: number) {
+        setFavoriteIds((current) =>
+            current.includes(productId)
+                ? current.filter((id) => id !== productId)
+                : [...current, productId],
         )
     }
 
-    const addToCart = (productId: number, variantId: number) => {
-        console.info('Add to cart:', {
-            productId,
-            variantId,
-        })
-    }
-
     return (
-        <section aria-label="Новинки" className="page-container py-8 md:py-12">
+        <section className="page-container py-8 md:py-12">
             <SectionHeading title="Новинки" linkTo="/catalog?new=true" linkLabel="Все новинки" />
 
             <div className="grid grid-cols-2 gap-3 md:gap-5 xl:grid-cols-4">
@@ -34,7 +29,6 @@ export function NewArrivals() {
                         product={product}
                         isFavorite={favoriteIds.includes(product.id)}
                         onFavoriteToggle={toggleFavorite}
-                        onAddToCart={addToCart}
                     />
                 ))}
             </div>

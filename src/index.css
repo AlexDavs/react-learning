@@ -1,8 +1,9 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/manrope';
 
 @theme {
-    --font-sans: Arial, sans-serif;
-    --font-display: Georgia, 'Times New Roman', serif;
+    --font-sans: 'Manrope Variable', sans-serif;
+    --font-display: 'Manrope Variable', sans-serif;
 
     --color-primary: #a96e1b;
     --color-gold: #a96e1b;
@@ -33,6 +34,28 @@
         to {
             opacity: 1;
             transform: translateY(0);
+        }
+    }
+    --animate-drawer-in: drawer-in 0.3s ease-out both;
+    --animate-drawer-overlay: drawer-overlay 0.3s ease-out both;
+
+    @keyframes drawer-in {
+        from {
+            transform: translateX(-100%);
+        }
+
+        to {
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes drawer-overlay {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
         }
     }
 }
@@ -73,4 +96,26 @@
     background:
         radial-gradient(ellipse at 75% 0%, var(--color-dark-light), transparent 55%),
         var(--color-dark);
+}
+
+@utility scrollbar-gold {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+
+    &::-webkit-scrollbar {
+        width: 5px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: var(--color-border);
+        border-radius: 10px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+        background: var(--color-gold);
+    }
 }
