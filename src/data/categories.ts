@@ -29,7 +29,7 @@ export const categories: Category[] = [
         id: 5,
         name: 'Обручальные кольца',
         slug: 'wedding-rings',
-        image: '/media/images/photo-15.jpg',
+        image: '/media/images/photo-15.png',
     },
     {
         id: 6,

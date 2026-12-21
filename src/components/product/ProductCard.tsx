@@ -1,18 +1,22 @@
 import { Link } from 'react-router'
 
 import { Icon } from '@/components/ui/Icon'
+
 import { metals } from '@/config/metals'
+import { useFavoritesStore } from '@/stores/useFavoritesStore'
 import { formatPrice } from '@/utils/formatPrice'
 
 import type { Product } from '@/types/product'
 
 interface ProductCardProps {
     product: Product
-    isFavorite?: boolean
-    onFavoriteToggle?: (productId: number) => void
 }
 
-export function ProductCard({ product, isFavorite = false, onFavoriteToggle }: ProductCardProps) {
+export function ProductCard({ product }: ProductCardProps) {
+    const isFavorite = useFavoritesStore((state) => state.favoriteIds.includes(product.id))
+
+    const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite)
+
     const variant = product.variants.reduce<Product['variants'][number] | undefined>(
         (cheapest, current) => (!cheapest || current.price < cheapest.price ? current : cheapest),
         undefined,
@@ -27,64 +31,66 @@ export function ProductCard({ product, isFavorite = false, onFavoriteToggle }: P
     const productPath = `/product/${product.slug}`
 
     return (
-        <article className="group border-border/50 relative flex flex-col border bg-white transition-shadow duration-300 hover:shadow-lg">
-            <Link to={productPath} className="block aspect-square overflow-hidden bg-white">
-                <img
-                    src={variant.image}
-                    alt={product.name}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-contain p-4 transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
-                />
-            </Link>
+        <article className="group border-border/60 relative flex min-w-0 flex-col overflow-hidden rounded-lg border bg-white transition-shadow duration-300 hover:shadow-lg">
+            <div className="relative">
+                <Link to={productPath} className="block aspect-square overflow-hidden">
+                    <img
+                        src={variant.image}
+                        alt={product.name}
+                        loading="lazy"
+                        className="h-full w-full object-contain p-4 transition-transform duration-500 group-hover:scale-105"
+                    />
+                </Link>
 
-            {product.isNew && (
-                <span className="bg-muted text-gold-dark absolute top-3 left-3 px-3 py-1 text-xs tracking-wider uppercase">
-                    Новинка
-                </span>
-            )}
+                {product.isNew && (
+                    <span className="bg-muted text-gold-dark absolute top-3 left-3 rounded-full px-3 py-1 text-xs font-medium">
+                        Новинка
+                    </span>
+                )}
 
-            <button
-                type="button"
-                aria-label={isFavorite ? 'Удалить из избранного' : 'Добавить в избранное'}
-                aria-pressed={isFavorite}
-                onClick={() => onFavoriteToggle?.(product.id)}
-                className="text-gold-dark hover:bg-muted absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-white transition-colors"
-            >
-                <Icon name="heart" size={23} fill={isFavorite ? 'currentColor' : 'none'} />
-            </button>
+                <button
+                    type="button"
+                    aria-label={isFavorite ? 'Удалить из избранного' : 'Добавить в избранное'}
+                    aria-pressed={isFavorite}
+                    onClick={() => toggleFavorite(product.id)}
+                    className={`absolute top-3 right-3 flex size-10 cursor-pointer items-center justify-center rounded-full border transition-colors ${
+                        isFavorite
+                            ? 'border-gold-dark bg-gold-dark text-white'
+                            : 'border-border text-gold-dark hover:bg-muted bg-white'
+                    }`}
+                >
+                    <Icon name="heart" size={20} />
+                </button>
+            </div>
 
-            <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
-                <span className="text-secondary text-xs">Артикул: {product.article}</span>
+            <div className="flex flex-1 flex-col p-4">
+                <span className="text-secondary mb-2 text-xs">Артикул: {product.article}</span>
 
                 <Link
                     to={productPath}
-                    className="text-foreground hover:text-gold-dark text-base font-medium md:text-lg"
+                    className="text-foreground hover:text-gold-dark font-medium transition-colors"
                 >
                     {product.name}
                 </Link>
 
-                <p className="text-secondary text-sm">
+                <p className="text-secondary mt-2 text-sm">
                     {metals[variant.metal].label} {variant.purity} пробы
                 </p>
 
-                <div className="mt-auto pt-3">
-                    <p className="text-foreground text-xl font-semibold md:text-2xl">
-                        {hasDifferentPrices && (
-                            <span className="text-secondary mr-1 text-sm font-normal">от</span>
-                        )}
-
+                <div className="mt-auto pt-4">
+                    <p className="text-gold-dark text-lg font-semibold md:text-xl">
+                        {hasDifferentPrices && 'от '}
                         {formatPrice(variant.price)}
                     </p>
-                </div>
 
-                <Link
-                    to={productPath}
-                    className="border-gold text-gold-dark hover:bg-gold-dark flex h-11 w-full items-center justify-center gap-2 rounded-full border text-sm transition-colors hover:text-white"
-                >
-                    Подробнее
-                    <Icon name="arrow" size={18} />
-                </Link>
+                    <Link
+                        to={productPath}
+                        className="border-border/60 text-gold-dark hover:text-dark mt-4 flex items-center justify-between border-t pt-3 text-sm font-medium transition-colors"
+                    >
+                        Подробнее
+                        <Icon name="arrow" size={18} />
+                    </Link>
+                </div>
             </div>
         </article>
     )
