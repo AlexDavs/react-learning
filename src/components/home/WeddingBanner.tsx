@@ -37,7 +37,7 @@ export function WeddingBanner() {
                 {/* Image */}
                 <div className="group min-h-72 overflow-hidden md:min-h-96">
                     <img
-                        src="/media/images/photo-15.jpg"
+                        src="/media/images/photo-15.png"
                         alt="Обручальные кольца"
                         loading="lazy"
                         decoding="async"
