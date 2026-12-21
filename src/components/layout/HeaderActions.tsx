@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 
 import { Icon } from '@/components/ui/Icon'
 import { FavoritesButton } from '@/components/ui/FavoritesButton'
+import { CartButton } from '@/components/ui/CartButton'
 
 import type { IconName } from '@/components/ui/Icon'
 
@@ -40,6 +41,10 @@ export function HeaderActions() {
             {actions.map((action) => {
                 if (action.icon === 'heart') {
                     return <FavoritesButton key={action.path} />
+                }
+
+                if (action.icon === 'bag') {
+                    return <CartButton key={action.path} />
                 }
 
                 return (

@@ -101,7 +101,7 @@ export function ProductInformation({
                         onClick={onOrder}
                         className="bg-gold-dark hover:bg-dark-light min-h-13 flex-1 rounded-full px-5 py-3 text-sm font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        Заказать изделие
+                        Добавить в корзину
                     </button>
 
                     <button

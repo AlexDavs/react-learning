@@ -5,6 +5,7 @@ import { HomePage } from '@/pages/home/HomePage'
 import { CatalogPage } from '@/pages/catalog/CatalogPage'
 import { ProductPage } from '@/pages/product/ProductPage'
 import { FavoritesPage } from '@/pages/favorites/FavoritesPage'
+import { CartPage } from '@/pages/cart/CartPage'
 
 export const router = createBrowserRouter([
     {
@@ -26,6 +27,10 @@ export const router = createBrowserRouter([
             {
                 path: 'favorites',
                 element: <FavoritesPage />,
+            },
+            {
+                path: 'cart',
+                element: <CartPage />,
             },
             {
                 path: '*',
