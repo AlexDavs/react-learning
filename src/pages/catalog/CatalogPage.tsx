@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
@@ -33,8 +33,6 @@ export function CatalogPage() {
         resetFilters,
     } = useCatalogFilters()
 
-    const [favoriteIds, setFavoriteIds] = useState<number[]>([])
-
     const category = categories.find((item) => item.slug === filters.category)
 
     const filteredProducts = filterProducts(products, filters)
@@ -60,13 +58,6 @@ export function CatalogPage() {
         onToggleStone: toggleStone,
         onToggleCollection: toggleCollection,
         onReset: resetFilters,
-    }
-    function toggleFavorite(productId: number) {
-        setFavoriteIds((current) =>
-            current.includes(productId)
-                ? current.filter((id) => id !== productId)
-                : [...current, productId],
-        )
     }
 
     function handlePageChange(page: number) {
@@ -145,6 +136,7 @@ export function CatalogPage() {
                         onSortChange={(sort) => updateFilters({ sort })}
                         onPerPageChange={(perPage) => updateFilters({ perPage })}
                     />
+
                     {hasActiveFilters && (
                         <div className="mt-5">
                             <ActiveCatalogFilters
@@ -158,11 +150,7 @@ export function CatalogPage() {
                     <div className="mt-6">
                         {pagination.total > 0 ? (
                             <>
-                                <ProductGrid
-                                    products={pagination.items}
-                                    favoriteIds={favoriteIds}
-                                    onFavoriteToggle={toggleFavorite}
-                                />
+                                <ProductGrid products={pagination.items} />
 
                                 <div className="border-border/60 mt-10 flex flex-col items-center gap-4 border-t pt-6">
                                     <CatalogPagination

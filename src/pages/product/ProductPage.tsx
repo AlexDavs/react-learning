@@ -10,6 +10,8 @@ import { RelatedProducts } from '@/components/product/RelatedProducts'
 import { categories } from '@/data/categories'
 
 import { useProductVariant } from '@/hooks/useProductVariant'
+import { useFavoritesStore } from '@/stores/useFavoritesStore'
+
 import { getProductBySlug } from '@/utils/getProductBySlug'
 
 import type { Product } from '@/types/product'
@@ -20,8 +22,11 @@ interface ProductDetailsProps {
 
 function ProductDetails({ product }: ProductDetailsProps) {
     const [ringSize, setRingSize] = useState<number | null>(null)
-    const [favoriteIds, setFavoriteIds] = useState<number[]>([])
     const [orderPreview, setOrderPreview] = useState(false)
+
+    const isFavorite = useFavoritesStore((state) => state.favoriteIds.includes(product.id))
+
+    const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite)
 
     const {
         selectedVariant,
@@ -42,14 +47,6 @@ function ProductDetails({ product }: ProductDetailsProps) {
     }
 
     const variant = selectedVariant
-
-    function handleFavoriteToggle(productId: number) {
-        setFavoriteIds((current) =>
-            current.includes(productId)
-                ? current.filter((id) => id !== productId)
-                : [...current, productId],
-        )
-    }
 
     function handleOrder() {
         if (requiresRingSize && ringSize === null) {
@@ -72,7 +69,6 @@ function ProductDetails({ product }: ProductDetailsProps) {
 
     return (
         <section className="page-container py-6 md:py-10">
-            {/* Хлебные крошки */}
             <Breadcrumbs
                 items={[
                     {
@@ -93,9 +89,7 @@ function ProductDetails({ product }: ProductDetailsProps) {
                 ]}
             />
 
-            {/* Основная информация */}
             <div className="mt-8 grid items-start gap-8 lg:grid-cols-2 lg:gap-16">
-                {/* Галерея фотографий */}
                 <div className="min-w-0 lg:sticky lg:top-6">
                     <ProductGallery
                         key={variant.id}
@@ -104,7 +98,6 @@ function ProductDetails({ product }: ProductDetailsProps) {
                     />
                 </div>
 
-                {/* Информация и характеристики */}
                 <div className="min-w-0">
                     <ProductInformation
                         product={product}
@@ -114,7 +107,7 @@ function ProductDetails({ product }: ProductDetailsProps) {
                         availableGoldColors={availableGoldColors}
                         ringSize={ringSize}
                         requiresRingSize={requiresRingSize}
-                        isFavorite={favoriteIds.includes(product.id)}
+                        isFavorite={isFavorite}
                         onMetalChange={(metal) => {
                             selectMetal(metal)
                             setOrderPreview(false)
@@ -131,7 +124,7 @@ function ProductDetails({ product }: ProductDetailsProps) {
                             setRingSize(size)
                             setOrderPreview(false)
                         }}
-                        onFavoriteToggle={() => handleFavoriteToggle(product.id)}
+                        onFavoriteToggle={() => toggleFavorite(product.id)}
                         onOrder={handleOrder}
                     />
 
@@ -147,15 +140,9 @@ function ProductDetails({ product }: ProductDetailsProps) {
                 </div>
             </div>
 
-            {/* Вкладки изделия */}
             <ProductTabs product={product} variant={variant} ringSize={ringSize} />
 
-            {/* Похожие изделия */}
-            <RelatedProducts
-                product={product}
-                favoriteIds={favoriteIds}
-                onFavoriteToggle={handleFavoriteToggle}
-            />
+            <RelatedProducts product={product} />
         </section>
     )
 }

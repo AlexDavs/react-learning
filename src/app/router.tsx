@@ -4,6 +4,7 @@ import { MainLayout } from '@/layouts/MainLayout'
 import { HomePage } from '@/pages/home/HomePage'
 import { CatalogPage } from '@/pages/catalog/CatalogPage'
 import { ProductPage } from '@/pages/product/ProductPage'
+import { FavoritesPage } from '@/pages/favorites/FavoritesPage'
 
 export const router = createBrowserRouter([
     {
@@ -21,6 +22,10 @@ export const router = createBrowserRouter([
             {
                 path: 'catalog/:categorySlug',
                 element: <CatalogPage />,
+            },
+            {
+                path: 'favorites',
+                element: <FavoritesPage />,
             },
             {
                 path: '*',
