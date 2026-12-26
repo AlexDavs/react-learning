@@ -1,18 +1,28 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
+import { Seo } from '@/components/seo/Seo'
+import { ProductSeo } from '@/components/seo/ProductSeo'
+import { BreadcrumbSeo } from '@/components/seo/BreadcrumbSeo'
+
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { ProductGallery } from '@/components/product/ProductGallery'
 import { ProductInformation } from '@/components/product/ProductInformation'
 import { ProductTabs } from '@/components/product/ProductTabs'
 import { RelatedProducts } from '@/components/product/RelatedProducts'
+import { AddToCartNotice } from '@/components/product/AddToCartNotice'
 
 import { categories } from '@/data/categories'
 
 import { useProductVariant } from '@/hooks/useProductVariant'
+
 import { useFavoritesStore } from '@/stores/useFavoritesStore'
+import { useCartStore } from '@/stores/useCartStore'
 
 import { getProductBySlug } from '@/utils/getProductBySlug'
+import { getCartItemId } from '@/utils/getCartItemId'
+
+import { CART_MAX_QUANTITY } from '@/config/cart'
 
 import type { Product } from '@/types/product'
 
@@ -22,11 +32,14 @@ interface ProductDetailsProps {
 
 function ProductDetails({ product }: ProductDetailsProps) {
     const [ringSize, setRingSize] = useState<number | null>(null)
-    const [orderPreview, setOrderPreview] = useState(false)
+    const [isAddedToCart, setIsAddedToCart] = useState(false)
+    const [cartError, setCartError] = useState<string | null>(null)
 
     const isFavorite = useFavoritesStore((state) => state.favoriteIds.includes(product.id))
 
     const toggleFavorite = useFavoritesStore((state) => state.toggleFavorite)
+
+    const addItem = useCartStore((state) => state.addItem)
 
     const {
         selectedVariant,
@@ -48,45 +61,85 @@ function ProductDetails({ product }: ProductDetailsProps) {
 
     const variant = selectedVariant
 
-    function handleOrder() {
+    const productPath = `/product/${product.slug}`
+
+    const seoDescription =
+        product.description.trim() ||
+        `${product.name}. Индивидуальное изготовление ювелирных украшений на заказ.`
+
+    const breadcrumbItems = [
+        {
+            label: 'Каталог',
+            path: '/catalog',
+        },
+        ...(category
+            ? [
+                  {
+                      label: category.name,
+                      path: `/catalog/${category.slug}`,
+                  },
+              ]
+            : []),
+        {
+            label: product.name,
+            path: productPath,
+        },
+    ]
+
+    function resetCartNotice() {
+        setIsAddedToCart(false)
+        setCartError(null)
+    }
+
+    function handleAddToCart() {
+        resetCartNotice()
+
         if (requiresRingSize && ringSize === null) {
+            setCartError('Выберите размер кольца.')
             return
         }
 
-        setOrderPreview(true)
+        const size = requiresRingSize ? ringSize : null
 
-        console.log('Selected product:', {
+        const itemId = getCartItemId(product.id, variant.id, size)
+
+        const existingItem = useCartStore.getState().items.find((item) => item.id === itemId)
+
+        if (existingItem && existingItem.quantity >= CART_MAX_QUANTITY) {
+            setCartError('Достигнуто максимальное количество изделий этой конфигурации.')
+
+            return
+        }
+
+        addItem({
             productId: product.id,
             variantId: variant.id,
-            metal: variant.metal,
-            purity: variant.purity,
-            color: variant.color,
-            size: requiresRingSize ? ringSize : null,
+            size,
             quantity: 1,
-            price: variant.price,
         })
+
+        setIsAddedToCart(true)
     }
 
     return (
         <section className="page-container py-6 md:py-10">
+            <Seo
+                title={product.name}
+                description={seoDescription}
+                canonical={productPath}
+                image={variant.image}
+                imageAlt={product.name}
+                type="product"
+            />
+
+            <ProductSeo product={product} variant={variant} />
+
+            <BreadcrumbSeo items={breadcrumbItems} />
+
             <Breadcrumbs
-                items={[
-                    {
-                        label: 'Каталог',
-                        path: '/catalog',
-                    },
-                    ...(category
-                        ? [
-                              {
-                                  label: category.name,
-                                  path: `/catalog/${category.slug}`,
-                              },
-                          ]
-                        : []),
-                    {
-                        label: product.name,
-                    },
-                ]}
+                items={breadcrumbItems.map((item, index) =>
+                    index === breadcrumbItems.length - 1 ? { label: item.label } : item,
+                )}
             />
 
             <div className="mt-8 grid items-start gap-8 lg:grid-cols-2 lg:gap-16">
@@ -110,31 +163,32 @@ function ProductDetails({ product }: ProductDetailsProps) {
                         isFavorite={isFavorite}
                         onMetalChange={(metal) => {
                             selectMetal(metal)
-                            setOrderPreview(false)
+                            resetCartNotice()
                         }}
                         onPurityChange={(purity) => {
                             selectPurity(purity)
-                            setOrderPreview(false)
+                            resetCartNotice()
                         }}
                         onGoldColorChange={(color) => {
                             selectGoldColor(color)
-                            setOrderPreview(false)
+                            resetCartNotice()
                         }}
                         onRingSizeChange={(size) => {
                             setRingSize(size)
-                            setOrderPreview(false)
+                            resetCartNotice()
                         }}
                         onFavoriteToggle={() => toggleFavorite(product.id)}
-                        onOrder={handleOrder}
+                        onOrder={handleAddToCart}
                     />
 
-                    {orderPreview && (
+                    {isAddedToCart && <AddToCartNotice onClose={resetCartNotice} />}
+
+                    {cartError && (
                         <p
-                            role="status"
-                            className="border-border bg-muted text-gold-dark mt-4 rounded-lg border p-4 text-sm"
+                            role="alert"
+                            className="text-danger mt-4 rounded-lg border border-current p-4 text-sm"
                         >
-                            Вариант изделия выбран. Оформление заказа будет доступно после
-                            подключения корзины.
+                            {cartError}
                         </p>
                     )}
                 </div>
@@ -150,6 +204,12 @@ function ProductDetails({ product }: ProductDetailsProps) {
 function ProductNotFound() {
     return (
         <section className="page-container py-20">
+            <Seo
+                title="Изделие не найдено"
+                description="Запрашиваемое ювелирное изделие не найдено."
+                noIndex
+            />
+
             <div className="flex flex-col items-center gap-5 text-center">
                 <h1 className="text-3xl font-medium">Изделие не найдено</h1>
 

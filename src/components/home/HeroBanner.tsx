@@ -10,6 +10,7 @@ export function HeroBanner() {
     const [activeIndex, setActiveIndex] = useState(0)
     const [isVideoOpen, setIsVideoOpen] = useState(false)
     const [isHovered, setIsHovered] = useState(false)
+    const [canLoadRemainingImages, setCanLoadRemainingImages] = useState(false)
 
     const touchStart = useRef<number | null>(null)
 
@@ -18,7 +19,7 @@ export function HeroBanner() {
 
     // Automatic slide switching
     useEffect(() => {
-        if (isHovered || isVideoOpen) {
+        if (totalSlides < 2 || isHovered || isVideoOpen) {
             return
         }
 
@@ -78,17 +79,35 @@ export function HeroBanner() {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[335px] overflow-hidden mask-[linear-gradient(black_70%,transparent)] md:inset-y-0 md:right-0 md:left-[39%] md:h-full md:mask-[linear-gradient(90deg,transparent,black_15%,black_86%,transparent)] xl:right-[14%] xl:left-[40%]"
                 >
-                    {heroSlides.map((item, index) => (
-                        <div
-                            key={item.id}
-                            className={`absolute inset-0 bg-cover bg-center transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none ${
-                                activeIndex === index ? 'opacity-100' : 'opacity-0'
-                            }`}
-                            style={{
-                                backgroundImage: `url("${item.image}")`,
-                            }}
-                        />
-                    ))}
+                    {heroSlides.map((item, index) => {
+                        if (index !== 0 && index !== activeIndex && !canLoadRemainingImages) {
+                            return null
+                        }
+
+                        return (
+                            <img
+                                key={item.id}
+                                src={item.image}
+                                alt=""
+                                loading="eager"
+                                fetchPriority={index === 0 ? 'high' : 'low'}
+                                decoding={index === 0 ? 'auto' : 'async'}
+                                onLoad={
+                                    index === 0 ? () => setCanLoadRemainingImages(true) : undefined
+                                }
+                                onError={(event) => {
+                                    event.currentTarget.style.visibility = 'hidden'
+
+                                    if (index === 0) {
+                                        setCanLoadRemainingImages(true)
+                                    }
+                                }}
+                                className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-[1200ms] ease-in-out motion-reduce:transition-none ${
+                                    activeIndex === index ? 'opacity-100' : 'opacity-0'
+                                }`}
+                            />
+                        )
+                    })}
                 </div>
 
                 {/* Slide content */}
