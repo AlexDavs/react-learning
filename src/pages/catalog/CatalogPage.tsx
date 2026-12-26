@@ -1,5 +1,8 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
+
+import { Seo } from '@/components/seo/Seo'
+import { BreadcrumbSeo } from '@/components/seo/BreadcrumbSeo'
 
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { CatalogSidebar } from '@/components/catalog/CatalogSidebar'
@@ -22,6 +25,8 @@ import { products } from '@/data/products'
 const priceRange = getPriceRange(products)
 
 export function CatalogPage() {
+    const { search } = useLocation()
+
     const {
         filters,
         hasActiveFilters,
@@ -34,6 +39,29 @@ export function CatalogPage() {
     } = useCatalogFilters()
 
     const category = categories.find((item) => item.slug === filters.category)
+
+    const seoTitle = category ? `${category.name} на заказ` : 'Каталог ювелирных украшений'
+
+    const seoDescription = category
+        ? `${category.name} из золота, серебра и платины. Индивидуальное изготовление ювелирных украшений с драгоценными камнями на заказ.`
+        : 'Каталог ювелирных украшений из золота, серебра и платины. Кольца, серьги, колье, браслеты и обручальные кольца. Индивидуальное изготовление на заказ.'
+
+    const canonical = category ? `/catalog/${category.slug}` : '/catalog'
+
+    const breadcrumbItems = [
+        {
+            label: 'Каталог',
+            path: '/catalog',
+        },
+        ...(category
+            ? [
+                  {
+                      label: category.name,
+                      path: `/catalog/${category.slug}`,
+                  },
+              ]
+            : []),
+    ]
 
     const filteredProducts = filterProducts(products, filters)
 
@@ -76,6 +104,12 @@ export function CatalogPage() {
     if (filters.category && !category) {
         return (
             <section className="page-container py-12">
+                <Seo
+                    title="Категория не найдена"
+                    description="Запрашиваемая категория ювелирных украшений не найдена."
+                    noIndex
+                />
+
                 <CatalogEmpty
                     title="Категория не найдена"
                     description="Выберите другую категорию украшений."
@@ -92,20 +126,21 @@ export function CatalogPage() {
 
     return (
         <section className="page-container py-6 md:py-10">
+            <Seo
+                title={seoTitle}
+                description={seoDescription}
+                canonical={canonical}
+                image={category?.image}
+                imageAlt={category?.name}
+                noIndex={search.length > 0}
+            />
+
+            <BreadcrumbSeo items={breadcrumbItems} />
+
             <Breadcrumbs
-                items={
-                    category
-                        ? [
-                              {
-                                  label: 'Каталог',
-                                  path: '/catalog',
-                              },
-                              {
-                                  label: category.name,
-                              },
-                          ]
-                        : [{ label: 'Каталог' }]
-                }
+                items={breadcrumbItems.map((item, index) =>
+                    index === breadcrumbItems.length - 1 ? { label: item.label } : item,
+                )}
             />
 
             <div className="mt-6 mb-8">

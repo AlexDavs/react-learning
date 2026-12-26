@@ -2,6 +2,7 @@ import { useState } from 'react'
 import * as Dialog from '@radix-ui/react-dialog'
 
 import { Icon } from '@/components/ui/Icon'
+import { OptimizedImage } from '@/components/ui/OptimizedImage'
 
 interface ProductGalleryProps {
     images: string[]
@@ -38,9 +39,10 @@ function GalleryContent({ images, productName }: GalleryContentProps) {
                             aria-label="Увеличить фотографию"
                             className="group block w-full cursor-zoom-in"
                         >
-                            <img
+                            <OptimizedImage
                                 src={activeImage}
                                 alt={productName}
+                                priority
                                 className="aspect-square w-full object-contain p-6 transition-transform duration-500 group-hover:scale-105 md:p-10"
                             />
 
@@ -73,7 +75,7 @@ function GalleryContent({ images, productName }: GalleryContentProps) {
                                         : 'border-border/60 hover:border-gold'
                                 }`}
                             >
-                                <img
+                                <OptimizedImage
                                     src={image}
                                     alt={`${productName} — фото ${index + 1}`}
                                     className="size-full object-contain p-2"
@@ -132,9 +134,11 @@ function GalleryContent({ images, productName }: GalleryContentProps) {
 
                     {/* Изображение */}
                     <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 md:px-20">
-                        <img
+                        <OptimizedImage
                             src={activeImage}
                             alt={productName}
+                            loading="eager"
+                            fallbackClassName="aspect-square w-full max-w-md"
                             className="max-h-full max-w-full rounded-lg bg-white object-contain"
                         />
 
@@ -196,9 +200,10 @@ function GalleryContent({ images, productName }: GalleryContentProps) {
                                                 : 'border-transparent opacity-60 hover:opacity-100'
                                         }`}
                                     >
-                                        <img
+                                        <OptimizedImage
                                             src={image}
                                             alt={`${productName} — фото ${index + 1}`}
+                                            loading="eager"
                                             className="size-full object-contain p-1"
                                         />
                                     </button>

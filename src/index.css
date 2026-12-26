@@ -58,6 +58,7 @@
             opacity: 1;
         }
     }
+    --animate-navigation-progress: navigation-progress 1.2s ease-in-out infinite;
 }
 
 @layer base {
@@ -118,4 +119,24 @@
     &::-webkit-scrollbar-thumb:hover {
         background: var(--color-gold);
     }
+}
+@keyframes navigation-progress {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(300%);
+    }
+}
+@utility checkout-input {
+    @apply border-border/70 text-foreground placeholder:text-secondary/60 focus:border-gold-dark focus:ring-gold-dark/10 min-h-12 w-full rounded-lg border bg-white px-4 py-3 text-sm transition-colors outline-none focus:ring-2;
+}
+
+@utility checkout-label {
+    @apply text-foreground mb-2 block text-sm font-medium;
+}
+
+@utility checkout-section {
+    @apply border-border/60 rounded-xl border bg-white p-5 md:p-8;
 }

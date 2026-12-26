@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 
 import { Icon } from '@/components/ui/Icon'
+import { OptimizedImage } from '@/components/ui/OptimizedImage'
 
 import { metals } from '@/config/metals'
 import { useFavoritesStore } from '@/stores/useFavoritesStore'
@@ -34,7 +35,7 @@ export function ProductCard({ product }: ProductCardProps) {
         <article className="group border-border/60 relative flex min-w-0 flex-col overflow-hidden rounded-lg border bg-white transition-shadow duration-300 hover:shadow-lg">
             <div className="relative">
                 <Link to={productPath} className="block aspect-square overflow-hidden">
-                    <img
+                    <OptimizedImage
                         src={variant.image}
                         alt={product.name}
                         loading="lazy"

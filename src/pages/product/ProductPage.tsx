@@ -1,6 +1,10 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
+import { Seo } from '@/components/seo/Seo'
+import { ProductSeo } from '@/components/seo/ProductSeo'
+import { BreadcrumbSeo } from '@/components/seo/BreadcrumbSeo'
+
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs'
 import { ProductGallery } from '@/components/product/ProductGallery'
 import { ProductInformation } from '@/components/product/ProductInformation'
@@ -57,6 +61,31 @@ function ProductDetails({ product }: ProductDetailsProps) {
 
     const variant = selectedVariant
 
+    const productPath = `/product/${product.slug}`
+
+    const seoDescription =
+        product.description.trim() ||
+        `${product.name}. Индивидуальное изготовление ювелирных украшений на заказ.`
+
+    const breadcrumbItems = [
+        {
+            label: 'Каталог',
+            path: '/catalog',
+        },
+        ...(category
+            ? [
+                  {
+                      label: category.name,
+                      path: `/catalog/${category.slug}`,
+                  },
+              ]
+            : []),
+        {
+            label: product.name,
+            path: productPath,
+        },
+    ]
+
     function resetCartNotice() {
         setIsAddedToCart(false)
         setCartError(null)
@@ -94,24 +123,23 @@ function ProductDetails({ product }: ProductDetailsProps) {
 
     return (
         <section className="page-container py-6 md:py-10">
+            <Seo
+                title={product.name}
+                description={seoDescription}
+                canonical={productPath}
+                image={variant.image}
+                imageAlt={product.name}
+                type="product"
+            />
+
+            <ProductSeo product={product} variant={variant} />
+
+            <BreadcrumbSeo items={breadcrumbItems} />
+
             <Breadcrumbs
-                items={[
-                    {
-                        label: 'Каталог',
-                        path: '/catalog',
-                    },
-                    ...(category
-                        ? [
-                              {
-                                  label: category.name,
-                                  path: `/catalog/${category.slug}`,
-                              },
-                          ]
-                        : []),
-                    {
-                        label: product.name,
-                    },
-                ]}
+                items={breadcrumbItems.map((item, index) =>
+                    index === breadcrumbItems.length - 1 ? { label: item.label } : item,
+                )}
             />
 
             <div className="mt-8 grid items-start gap-8 lg:grid-cols-2 lg:gap-16">
@@ -176,6 +204,12 @@ function ProductDetails({ product }: ProductDetailsProps) {
 function ProductNotFound() {
     return (
         <section className="page-container py-20">
+            <Seo
+                title="Изделие не найдено"
+                description="Запрашиваемое ювелирное изделие не найдено."
+                noIndex
+            />
+
             <div className="flex flex-col items-center gap-5 text-center">
                 <h1 className="text-3xl font-medium">Изделие не найдено</h1>
 
